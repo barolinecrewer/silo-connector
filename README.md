@@ -36,15 +36,18 @@ The app's account is app-scoped (`service`), holding a Silo API key. Redeploying
 ## Tests
 
 ```sh
+bun install
 node --import ./ts-hooks.ts --test
 ```
+
+Dependencies come from bun; the tests themselves use `node:test`, which bun does not implement.
 
 Node 22.18 or newer strips the TypeScript. `ts-hooks.ts` registers the one resolver rule the app build does implicitly, mapping `./x.js` imports onto `./x.ts`. The tests fake `fetch` and a Silo-shaped document; no network, no Executor.
 
 Typecheck:
 
 ```sh
-npx --package typescript@5.9.3 tsc --noEmit --strict --skipLibCheck \
+bun x tsc --noEmit --strict --skipLibCheck \
   --target es2022 --module nodenext --moduleResolution nodenext \
   --lib es2022,dom,dom.iterable \
   index.ts provider.ts spec.ts spec-store.ts tools.ts silo-fetch.ts

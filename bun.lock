@@ -1,0 +1,19 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "silo-api-staging",
+      "dependencies": {
+        "apps": "0.0.1-beta.148",
+      },
+    },
+  },
+  "packages": {
+    "@cloudflare/workers-types": ["@cloudflare/workers-types@5.20260729.1", "", {}, "sha512-X5r/4y0gKMq/B72qkz/tEwNK4c3v2regT3to6Ia8qqC66E0+YIN/fU7x0JG6ej2rLxtU3TV3aVhfK9y8+jMMAw=="],
+
+    "apps": ["apps@0.0.1-beta.148", "", { "dependencies": { "@cloudflare/workers-types": "5.20260729.1", "effect": "4.1.4" }, "peerDependencies": { "@modelcontextprotocol/sdk": "^1.31.0", "graphql": "^16.11.0", "react": "^19.2.0" }, "optionalPeers": ["@modelcontextprotocol/sdk", "graphql", "react"] }, "sha512-i+XWM/JbOpNSP2dyHdgOr9sPi6gDiRbDtjHyKt2+Hrfij+OBohBK8LbWEw9ycQ2llqoGMYOzf71+7MxAV/8MQA=="],
+
+    "effect": ["effect@4.1.4", "", {}, "sha512-Tgrv/9FN+TZYyOn8XSli+fVqAfwDrDAkiX5Uu9vztINb675VTQdhD0gWI5Kzvhlh9QqzjZvw72iugqw5pwoghQ=="],
+  }
+}

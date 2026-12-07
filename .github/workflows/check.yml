@@ -11,9 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      # The tests run on node:test, which bun does not implement; deps and tsc stay on bun.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --no-audit --no-fund
+      - run: bun install --frozen-lockfile
       - run: node --import ./ts-hooks.ts --test
-      - run: npx --package typescript@5.9.3 tsc --noEmit --strict --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext --lib es2022,dom,dom.iterable index.ts provider.ts spec.ts spec-store.ts tools.ts silo-fetch.ts
+      - run: bun x tsc --noEmit --strict --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext --lib es2022,dom,dom.iterable index.ts provider.ts spec.ts spec-store.ts tools.ts silo-fetch.ts
