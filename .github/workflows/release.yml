@@ -1,0 +1,30 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run typecheck
+      # The app is the source files Executor compiles; ship exactly those plus the licence.
+      - name: Bundle the app
+        run: |
+          mkdir -p dist/silo-connector
+          cp index.ts provider.ts spec.ts spec-store.ts tools.ts silo-fetch.ts package.json README.md LICENSE dist/silo-connector/
+          tar -czf "dist/silo-connector-${GITHUB_REF_NAME}.tar.gz" -C dist silo-connector
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" "dist/silo-connector-${GITHUB_REF_NAME}.tar.gz" --generate-notes --title "${GITHUB_REF_NAME}"
