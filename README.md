@@ -43,6 +43,12 @@ bun run typecheck
 
 Bun runs the tests and resolves the authored `./x.js` imports onto the `.ts` sources, the same rule the app build uses. The tests fake `fetch` and a Silo-shaped document; no network, no Executor.
 
+## Releasing
+
+Every merge to `main` releases. The workflow runs the tests and typecheck, then `scripts/bump.ts` reads the commits since the last tag and picks the bump from Conventional Commits: `feat!:` or `BREAKING CHANGE:` is major, `feat:` is minor, anything else is a patch. It tags the merge, bundles the seven app files with the README and licence, and publishes the release with generated notes. Re-running the workflow on a commit that already has its tag releases nothing.
+
+No manual tagging, no version in `package.json` to keep in sync.
+
 ## History
 
 This repository held a standalone Python MCP server (`server.py`, `stdio` transport, the same four tools plus a `full` mode). It moved to an Executor app, which needs no sidecar container and no separate credentials. The Python version is at tag `pre-connector-rewrite`.

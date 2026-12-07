@@ -2,29 +2,63 @@ name: release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+# One release at a time, in push order; a second merge waits rather than racing the tag.
+concurrency:
+  group: release-main
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
       - run: bun run test
       - run: bun run typecheck
+      - name: Work out the next tag
+        id: version
+        run: |
+          latest=$(git tag --list 'v*' --sort=-v:refname | head -1)
+          if [ -n "$latest" ]; then
+            next=$(git log --format='%s%n%b' "$latest..HEAD" | bun scripts/bump.ts "$latest")
+          else
+            next=$(git log --format='%s%n%b' | bun scripts/bump.ts v0.0.0)
+          fi
+          if git rev-parse -q --verify "refs/tags/$next" >/dev/null; then
+            echo "skip=yes" >> "$GITHUB_OUTPUT"
+            echo "$next already exists; nothing to release."
+          else
+            echo "skip=no" >> "$GITHUB_OUTPUT"
+            echo "tag=$next" >> "$GITHUB_OUTPUT"
+            echo "Releasing $next."
+          fi
       # The app is the source files Executor compiles; ship exactly those plus the licence.
       - name: Bundle the app
+        if: steps.version.outputs.skip == 'no'
         run: |
           mkdir -p dist/silo-connector
           cp index.ts provider.ts spec.ts spec-store.ts tools.ts silo-fetch.ts package.json README.md LICENSE dist/silo-connector/
-          tar -czf "dist/silo-connector-${GITHUB_REF_NAME}.tar.gz" -C dist silo-connector
-      - name: Publish the release
+          tar -czf "dist/silo-connector-${{ steps.version.outputs.tag }}.tar.gz" -C dist silo-connector
+      - name: Tag and publish
+        if: steps.version.outputs.skip == 'no'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" "dist/silo-connector-${GITHUB_REF_NAME}.tar.gz" --generate-notes --title "${GITHUB_REF_NAME}"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "${{ steps.version.outputs.tag }}"
+          git push origin "${{ steps.version.outputs.tag }}"
+          gh release create "${{ steps.version.outputs.tag }}" \
+            "dist/silo-connector-${{ steps.version.outputs.tag }}.tar.gz" \
+            --generate-notes --title "${{ steps.version.outputs.tag }}"
