@@ -1,6 +1,6 @@
 // Run: node --import ./ts-hooks.ts --test
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "bun:test";
 import type { AppCache, CacheGetOptions } from "apps";
 import { document } from "./fixture.ts";
 import { siloFetch } from "./silo-fetch.ts";

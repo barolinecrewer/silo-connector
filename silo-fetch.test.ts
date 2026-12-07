@@ -1,6 +1,6 @@
 // Run: node --test silo-fetch.test.ts   (Node 22.18+/24 strips the types)
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "bun:test";
 import { problemMessage, problemPatch, problemTag, siloFetch } from "./silo-fetch.ts";
 
 const base = "https://silo.milopolis.org";

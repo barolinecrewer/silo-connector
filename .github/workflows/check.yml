@@ -14,10 +14,6 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      # The tests run on node:test, which bun does not implement; deps and tsc stay on bun.
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
       - run: bun install --frozen-lockfile
-      - run: node --import ./ts-hooks.ts --test
-      - run: bun x tsc --noEmit --strict --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext --lib es2022,dom,dom.iterable index.ts provider.ts spec.ts spec-store.ts tools.ts silo-fetch.ts
+      - run: bun run test
+      - run: bun run typecheck
